@@ -1,0 +1,235 @@
+      const lo = Math.min(o, cl) * (1 - r() * vol * 0.55);
+      const v = (0.4 + r() * 1.6) * (c.vol / 86400) * (step / 60);
+      out.push({ t, o, h: hi, l: lo, c: cl, v });
+      p = cl;
+    }
+    const diff = c.price / out[out.length - 1].c;
+    out.forEach(k => { k.o *= diff; k.h *= diff; k.l *= diff; k.c *= diff; });
+    return out;
+  };
+
+  /* ---------------- state ---------------- */
+  const KEY = 'gpt_state_v3';
+
+  function seedState() {
+    const now = Date.now();
+    const mkCust = (id, name, email, pass, phone, country, bal, joined, status = 'Active', kyc = 'Verified') => ({
+      id, name, email, password: pass, phone, country, joined, status, kyc,
+      role: 'customer',
+      balances: { spot: bal.spot, futures: bal.futures, margin: bal.margin, funding: bal.funding, earn: bal.earn, p2p: bal.p2p },
+      pnl: { unrealized: bal.unrealized || 0, realized: bal.realized || 0, today: bal.today || 0, roi: bal.roi || 0 },
+      positions: [], orders: [], history: [],
+      bot: { active: false, strategy: 'Momentum 6s', symbol: 'BTC', stake: 250, leverage: 10, interval: 6, trades: 0, wins: 0, lastSide: null, lastPrice: null, startedAt: null, logs: [] },
+      security: { twoFA: true, sms: true, email: true, whitelist: false, antiPhish: 'PILGRIM-2026' },
+      notifications: [
+        { id: U.uid('NT'), ts: now - 3600000, title: 'Welcome to Global Pilgrim Trade', body: 'Your account has been created by the platform administrator.', read: false },
+        { id: U.uid('NT'), ts: now - 7200000, title: 'Market volatility notice', body: 'BTC 24h volatility is elevated. Manage your risk accordingly.', read: true }
+      ]
+    });
+
+    const demo = mkCust('GPT-1001', 'David Okafor', 'demo@pilgrim.trade', 'demo123', '+234 803 555 0142', 'Nigeria',
+      { spot: 18420.55, futures: 12480.32, margin: 4200, funding: 1850.2, earn: 2100, p2p: 640, unrealized: 323.95, realized: 1840.62, today: 647.83, roi: 7.96 }, now - 86400000 * 62);
+    demo.positions = [
+      { id: 'POS-8841', sym: 'BTC', side: 'LONG', lev: 20, size: 1000, entry: 66842.1, mark: 67842.15, margin: 500, opened: now - 5400000 },
+      { id: 'POS-8842', sym: 'ETH', side: 'SHORT', lev: 10, size: 600, entry: 3560.2, mark: 3512.48, margin: 300, opened: now - 1800000 }
+    ];
+    demo.positions.forEach(p => { const c = G.coinMap[p.sym]; p.mark = c.price; p.pnl = (p.side === 'LONG' ? (p.mark - p.entry) / p.entry : (p.entry - p.mark) / p.entry) * p.size * p.lev; });
+
+    const c2 = mkCust('GPT-1002', 'Amara Nwosu', 'amara@pilgrim.trade', 'pilgrim2026', '+234 806 220 7781', 'Nigeria',
+      { spot: 6420.1, futures: 3110.4, margin: 900, funding: 420, earn: 300, p2p: 120, unrealized: -84.2, realized: 412.5, today: 96.2, roi: 3.1 }, now - 86400000 * 31, 'Active', 'Pending');
+    const c3 = mkCust('GPT-1003', 'Ibrahim Sule', 'ibrahim@pilgrim.trade', 'pilgrim2026', '+234 811 908 4410', 'Nigeria',
+      { spot: 22400, futures: 8600, margin: 1200, funding: 2000, earn: 0, p2p: 0, unrealized: 142.6, realized: 920.4, today: 210.5, roi: 5.2 }, now - 86400000 * 18, 'Active', 'Verified');
+    const c4 = mkCust('GPT-1004', 'Chinelo Eze', 'chinelo@pilgrim.trade', 'pilgrim2026', '+234 802 441 9930', 'Nigeria',
+      { spot: 980.4, futures: 300, margin: 0, funding: 0, earn: 0, p2p: 0, unrealized: 0, realized: 18.2, today: 0, roi: 0.8 }, now - 86400000 * 6, 'Suspended', 'Unverified');
+
+    const customers = [demo, c2, c3, c4];
+
+    const tx = [];
+    const addTx = (cust, type, amount, status, method, ts, note) => tx.push({
+      id: U.uid('TX'), customerId: cust.id, customerName: cust.name, type, amount, status, method,
+      ts, note: note || '', entries: G.ledgerEntries(type, amount, cust.name)
+    });
+    addTx(demo, 'Deposit', 25000, 'Completed', 'Bank Transfer', now - 86400000 * 60, 'Initial funding');
+    addTx(demo, 'Deposit', 5000, 'Completed', 'USDT (TRC20)', now - 86400000 * 21, 'Crypto deposit');
+    addTx(demo, 'Withdrawal', 1200, 'Approved', 'Bank Transfer', now - 86400000 * 9, 'SMS alert delivered');
+    addTx(demo, 'Trade PnL', 1840.62, 'Completed', 'Spot Engine', now - 86400000 * 2, 'Realized trading profit');
+    addTx(c2, 'Deposit', 8000, 'Completed', 'Card', now - 86400000 * 28, 'Card payment');
+    addTx(c2, 'Withdrawal', 450, 'Pending', 'Bank Transfer', now - 3600000 * 5, 'Awaiting admin approval');
+    addTx(c3, 'Deposit', 30000, 'Completed', 'Bank Transfer', now - 86400000 * 17, 'Wire transfer');
+    addTx(c4, 'Deposit', 1200, 'Pending', 'Card', now - 3600000 * 2, 'Card authorization pending');
+
+    return {
+      version: 3,
+      owner: { name: 'Olawale Abdul-Ganiyu Adeshina', title: 'Founder & Chief Executive', company: 'Global Pilgrim Trading', email: 'owner@globalpilgrim.trade' },
+      admin: { email: 'admin@globalpilgrim.trade', password: 'admin123', name: 'Olawale Abdul-Ganiyu Adeshina', role: 'Owner' },
+      broker: { name: 'Global Pilgrim Network', infra: 'Vacuum Satellite Network', status: 'Connected', latency: 18 },
+      customers, transactions: tx,
+      audit: [
+        { id: U.uid('AU'), ts: now - 86400000 * 60, actor: 'System', action: 'Platform initialised', detail: 'Global Pilgrim Trade environment provisioned', ip: '10.0.0.1' },
+        { id: U.uid('AU'), ts: now - 86400000 * 28, actor: 'Owner', action: 'Customer account created', detail: 'GPT-1002 · Amara Nwosu', ip: '102.89.44.12' },
+        { id: U.uid('AU'), ts: now - 3600000 * 5, actor: 'Customer', action: 'Withdrawal requested', detail: 'GPT-1002 · $450.00 · Bank Transfer', ip: '105.112.8.90' },
+        { id: U.uid('AU'), ts: now - 3600000 * 2, actor: 'Customer', action: 'Deposit initiated', detail: 'GPT-1004 · $1,200.00 · Card', ip: '197.210.70.4' }
+      ],
+      adminLedger: { robotProfit: 18420.75, commission: 3260.4, secretary: 326.04, withdrawalsPaid: 84200, deposits: 128400 },
+      settings: {
+        commission: 10, secretary: 1, botInterval: 6, maintenance: false,
+        depositMethods: ['Bank Transfer', 'Card', 'USDT (TRC20)', 'BTC', 'PGC'],
+        withdrawMethods: ['Bank Transfer', 'USDT (TRC20)', 'BTC', 'PGC'],
+        minDeposit: 50, minWithdraw: 20, kycRequired: true, smsAlerts: true, twoFA: true
+      },
+      markets: COINS.map(c => ({ sym: c.sym, enabled: true, maxLev: c.cat === 'Stock' || c.cat === 'Forex' ? 20 : 100 }))
+    };
+  }
+
+  G.ledgerEntries = function (type, amount, name) {
+    const amt = Number(amount) || 0;
+    switch (type) {
+      case 'Deposit': return [
+        { account: 'Platform Clearing Account', dr: amt, cr: 0 },
+        { account: `Customer Wallet · ${name}`, dr: 0, cr: amt }
+      ];
+      case 'Withdrawal': return [
+        { account: `Customer Wallet · ${name}`, dr: amt, cr: 0 },
+        { account: 'Platform Settlement Account', dr: 0, cr: amt }
+      ];
+      case 'Trade PnL': return [
+        { account: 'Trading Engine PnL', dr: amt, cr: 0 },
+        { account: `Customer Wallet · ${name}`, dr: 0, cr: amt }
+      ];
+      case 'Robot Profit': return [
+        { account: 'Robot Execution Pool', dr: amt, cr: 0 },
+        { account: 'Admin Robot Profit Balance', dr: 0, cr: amt }
+      ];
+      case 'Commission': return [
+        { account: `Customer Wallet · ${name}`, dr: amt, cr: 0 },
+        { account: 'Secretary Charges / Commission', dr: 0, cr: amt }
+      ];
+      default: return [
+        { account: 'Adjustment Suspense', dr: amt, cr: 0 },
+        { account: `Customer Wallet · ${name}`, dr: 0, cr: amt }
+      ];
+    }
+  };
+
+  G.load = function () {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.version === 3 && s.customers) return s;
+      }
+    } catch (e) { console.warn('state load failed', e); }
+    const s = seedState();
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    return s;
+  };
+  G.save = function () {
+    try { localStorage.setItem(KEY, JSON.stringify(G.state)); } catch (e) { console.warn('save failed', e); }
+  };
+  G.reset = function () {
+    localStorage.removeItem(KEY);
+    G.state = seedState();
+    G.save();
+  };
+
+  G.state = G.load();
+  G.session = null;
+  G.customer = function (id) { return G.state.customers.find(c => c.id === id); };
+
+  /* ---------------- live tick engine ---------------- */
+  G.tickListeners = [];
+  G.onTick = fn => G.tickListeners.push(fn);
+
+  G.tickMarket = function () {
+    COINS.forEach(c => {
+      const vol = c.cat === 'Stablecoin' ? 0.00008 : (c.cat === 'Forex' ? 0.00035 : (c.sym === 'BTC' ? 0.0011 : 0.0022));
+      const drift = (Math.random() - 0.5) * vol;
+      const old = c.price;
+      c.price = Math.max(0.00001, c.price * (1 + drift));
+      c.chg = ((c.price - c.open24) / c.open24) * 100;
+      c.hist.push(c.price);
+      if (c.hist.length > 90) c.hist.shift();
+      c.lastDelta = (c.price - old) / old * 100;
+    });
+    G.state.customers.forEach(cu => {
+      (cu.positions || []).forEach(p => {
+        const c = G.coinMap[p.sym]; if (!c) return;
+        p.mark = c.price;
+        p.pnl = (p.side === 'LONG' ? (p.mark - p.entry) / p.entry : (p.entry - p.mark) / p.entry) * p.size * p.lev;
+      });
+    });
+    G.tickListeners.forEach(fn => { try { fn(); } catch (e) {} });
+  };
+
+  setInterval(G.tickMarket, 2000);
+  setInterval(() => { G.save(); }, 15000);
+
+  /* ---------------- robot engine (6 second cycle) ---------------- */
+  G.robotListeners = [];
+  G.onRobot = fn => G.robotListeners.push(fn);
+
+  G.robotCycle = function () {
+    const now = Date.now();
+    const settings = G.state.settings;
+    let changed = false;
+    G.state.customers.forEach(cu => {
+      const bot = cu.bot;
+      if (!bot || !bot.active) return;
+      const c = G.coinMap[bot.symbol || 'BTC'];
+      const prev = bot.lastPrice || c.price;
+      const movePct = (c.price - prev) / prev * 100;
+      const up = movePct >= 0;
+      const side = up ? 'BUY' : 'SELL';
+      const gross = Math.max(0.85, Math.abs(movePct) * bot.stake * (bot.leverage / 10) * 0.9 + (Math.random() * 1.6));
+      const commission = gross * (settings.commission / 100);
+      const secretary = commission * (settings.secretary / 100);
+      const netAdmin = gross - commission - secretary;
+
+      G.state.adminLedger.robotProfit += netAdmin;
+      G.state.adminLedger.commission += commission;
+      G.state.adminLedger.secretary += secretary;
+
+      bot.trades += 1;
+      if (up) bot.wins += 1;
+      bot.lastSide = side;
+      bot.lastPrice = c.price;
+      bot.lastProfit = gross;
+      bot.sessionProfit = (bot.sessionProfit || 0) + gross;
+      bot.lastExec = now;
+      bot.logs.unshift({ ts: now, side, sym: c.sym, move: movePct, profit: gross, price: c.price });
+      if (bot.logs.length > 40) bot.logs.pop();
+
+      G.state.transactions.unshift({
+        id: U.uid('TX'), customerId: cu.id, customerName: cu.name, type: 'Robot Profit',
+        amount: gross, status: 'Completed', method: 'Auto-Robot · ' + bot.strategy, ts: now,
+        note: `${side} ${c.sym} · 6s momentum · routed to admin`,
+        entries: [
+          { account: 'Robot Execution Pool', dr: gross, cr: 0 },
+          { account: 'Admin Robot Profit Balance', dr: 0, cr: netAdmin },
+          { account: 'Secretary Charges / Commission', dr: 0, cr: commission }
+        ]
+      });
+      changed = true;
+    });
+    if (changed) {
+      G.save();
+      G.robotListeners.forEach(fn => { try { fn(); } catch (e) {} });
+    }
+  };
+  setInterval(G.robotCycle, 6000);
+
+  /* ---------------- notifications ---------------- */
+  G.notify = function (customerId, title, body) {
+    const cu = G.customer(customerId); if (!cu) return;
+    cu.notifications = cu.notifications || [];
+    cu.notifications.unshift({ id: U.uid('NT'), ts: Date.now(), title, body, read: false });
+    G.save();
+  };
+
+  G.audit = function (actor, action, detail) {
+    G.state.audit.unshift({ id: U.uid('AU'), ts: Date.now(), actor, action, detail, ip: '102.89.' + Math.floor(Math.random() * 250) + '.' + Math.floor(Math.random() * 250) });
+    if (G.state.audit.length > 300) G.state.audit.pop();
+    G.save();
+  };
+
+})(window.GPT);

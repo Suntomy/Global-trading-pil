@@ -1,0 +1,6 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=3#/help
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: wd:Withdrawal/Pending dest:0123456789 GTBank
+
+Interactive elements (22):

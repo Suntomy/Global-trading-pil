@@ -1,0 +1,75 @@
+  G.openWithdraw = function () {
+    const cu = G.customer(G.session.id);
+    G.modal('Request withdrawal', `
+      <div class="notice gold">${G.icons.alert}<div>Withdrawals require administrator approval. You will receive an <b>SMS alert</b> once the transfer is released. Destination details cannot be edited after submission.</div></div>
+      <div class="field" style="margin-top:14px"><label>Withdrawal method</label>
+        <select class="input" id="wdMethod">${S.settings.withdrawMethods.map(m => `<option>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>Amount (USD)</label><input class="input" type="number" id="wdAmount" placeholder="Available ${U.usd(cu.balances.spot)}"></div>
+      <div class="field"><label>Destination account / wallet address</label><input class="input" id="wdDest" placeholder="Bank account number or wallet address"></div>
+      <div class="field"><label>Account name</label><input class="input" id="wdName" value="${U.esc(cu.name)}" readonly></div>
+      <div class="risk-note">A ${S.settings.commission}% commission applies to realised profits. Withdrawal network fees are deducted by the receiving rail.</div>`,
+      `<button class="btn btn-ghost" onclick="GPT.closeModal()">Cancel</button>
+       <button class="btn btn-gold" onclick="GPT.submitWithdraw()">Submit withdrawal request</button>`);
+  };
+  G.submitWithdraw = function () {
+    const cu = G.customer(G.session.id);
+    const amount = parseFloat($('#wdAmount').value) || 0;
+    const method = $('#wdMethod').value, dest = $('#wdDest').value.trim();
+    if (amount < S.settings.minWithdraw) return G.toast('Amount too low', `Minimum withdrawal is ${U.usd(S.settings.minWithdraw, 0)}`, 'err');
+    if (amount > cu.balances.spot) return G.toast('Insufficient balance', `Available: ${U.usd(cu.balances.spot)}`, 'err');
+    if (!dest) return G.toast('Destination required', 'Enter a bank account or wallet address.', 'err');
+    cu.balances.spot -= amount;
+    S.transactions.unshift({
+      id: U.uid('TX'), customerId: cu.id, customerName: cu.name, type: 'Withdrawal', amount, status: 'Pending',
+      method, ts: Date.now(), note: `Destination: ${dest} · SMS alert pending`, dest,
+      entries: G.ledgerEntries('Withdrawal', amount, cu.name)
+    });
+    G.notify(cu.id, 'Withdrawal requested', `${U.usd(amount)} via ${method} is pending administrator approval.`);
+    G.audit('Customer', 'Withdrawal requested', `${cu.id} · ${U.usd(amount)} · ${method} · ${dest}`);
+    G.save(); G.closeModal();
+    G.toast('Withdrawal requested', 'Sent to the administrator terminal for approval.', 'warn');
+    route();
+  };
+
+  G.openTransfer = function () {
+    const cu = G.customer(G.session.id);
+---
+  G.closePosition = function (id) {
+    const cu = G.customer(G.session.id);
+    const p = (cu.positions || []).find(x => x.id === id); if (!p) return;
+    const c = G.coinMap[p.sym];
+    p.mark = c.price;
+    const pnl = (p.side === 'LONG' ? (p.mark - p.entry) / p.entry : (p.entry - p.mark) / p.entry) * p.size * p.lev;
+    const wallet = p.wallet || 'futures';
+    const commission = pnl > 0 ? pnl * (S.settings.commission / 100) : 0;
+    const net = pnl - commission;
+    cu.balances[wallet] = Math.max(0, cu.balances[wallet] + p.size + net);
+    cu.pnl.realized += net;
+    cu.pnl.today += net;
+    cu.pnl.unrealized = (cu.positions || []).filter(x => x.id !== id).reduce((a, x) => a + (x.pnl || 0), 0);
+    cu.positions = cu.positions.filter(x => x.id !== id);
+
+    S.transactions.unshift({
+      id: U.uid('TX'), customerId: cu.id, customerName: cu.name, type: 'Trade PnL', amount: pnl,
+      status: 'Completed', method: `${p.mode || 'futures'} close`, ts: Date.now(),
+      note: `${p.side} ${p.sym} closed @ ${U.price(p.mark)}`,
+      entries: [
+        { account: 'Trading Engine PnL', dr: Math.max(pnl, 0), cr: Math.max(-pnl, 0) },
+        { account: `Customer ${wallet} wallet · ${cu.name}`, dr: Math.max(-pnl, 0), cr: Math.max(pnl, 0) }
+      ]
+    });
+    if (commission > 0) {
+      S.adminLedger.commission += commission;
+      S.transactions.unshift({
+        id: U.uid('TX'), customerId: cu.id, customerName: cu.name, type: 'Commission', amount: commission,
+        status: 'Completed', method: '10% profit commission', ts: Date.now(), note: `Commission on ${p.sym} profit`,
+        entries: G.ledgerEntries('Commission', commission, cu.name)
+      });
+    }
+    G.audit('Customer', 'Position closed', `${cu.id} · ${p.side} ${p.sym} · PnL ${U.usd(pnl)} · commission ${U.usd(commission)}`);
+    G.save();
+    G.toast(pnl >= 0 ? 'Position closed in profit' : 'Position closed', `PnL ${U.usd(pnl)} · commission ${U.usd(commission)}`, pnl >= 0 ? '' : 'warn');
+    route();
+  };
+
+  G.cancelOrder = function (id) {

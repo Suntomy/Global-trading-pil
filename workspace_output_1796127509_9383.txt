@@ -1,0 +1,6 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=3#/help
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: dep:Deposit/Pending
+
+Interactive elements (22):

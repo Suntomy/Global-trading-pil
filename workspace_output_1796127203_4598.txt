@@ -1,0 +1,7 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html#/admin
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: Navigated to http://localhost:8080/index.html#/admin (title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem, status: None)
+Warning: Overlay/modal detected - consider using dismiss_overlay
+Use see-image to view: /workspace/.screenshots/step_014.png
+=== END ===

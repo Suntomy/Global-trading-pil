@@ -1,0 +1,10 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=3#/admin-settings
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: ok
+
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=3#/admin-settings
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: []
+

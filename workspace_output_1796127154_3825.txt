@@ -1,0 +1,54 @@
+      }
+      const t = document.querySelector('[data-bot-trades]'); if (t) t.textContent = bot.trades;
+      const w = document.querySelector('[data-bot-win]'); if (w) w.textContent = (bot.trades ? Math.round(bot.wins / bot.trades * 100) : 0) + '%';
+    }
+    if (G.session.role === 'admin' && G.adminTick) G.adminTick();
+  });
+
+  /* =========================================================
+     BOOT
+     ========================================================= */
+  function boot() {
+    // login tabs
+    let role = 'customer';
+    $$('.login-tabs button').forEach(b => b.onclick = () => {
+      $$('.login-tabs button').forEach(x => x.classList.toggle('active', x === b));
+      role = b.dataset.role;
+      $('#loginEmail').value = role === 'admin' ? 'admin@globalpilgrim.trade' : 'demo@pilgrim.trade';
+      $('#loginPass').value = role === 'admin' ? 'admin123' : 'demo123';
+      $('#loginErr').classList.add('hidden');
+    });
+    $('#loginEmail').value = 'demo@pilgrim.trade';
+    $('#loginPass').value = 'demo123';
+
+    $('#togglePass').onclick = () => {
+      const p = $('#loginPass');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    };
+    $('#loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      $('#loginErr').classList.add('hidden');
+      G.login(role, $('#loginEmail').value, $('#loginPass').value);
+    });
+    $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+    $('#globalSearch').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        UI.search = e.target.value;
+        if (G.session) { UI.marketCat = 'All'; G.go('markets'); }
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#globalSearch').focus(); }
+      if (e.key === 'Escape') G.closeModal();
+    });
+
+    const s = readSession();
+    if (s && (s.role === 'admin' || (s.role === 'customer' && G.customer(s.id)))) {
+      G.session = s; enterApp();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+})(window.GPT);

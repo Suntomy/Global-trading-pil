@@ -1,0 +1,20 @@
+        +1.89%"
+  [43] tr "SSolanaSOL · Solana
+        178.40
+        +4.71%"
+  [44] tr "PPilgrim CoinPGC · Global Pilgrim Network
+        12.43"
+  [45] tr "BBNBBNB · BNB Chain
+        592.70
+        -0.75%"
+  [46] tr "XXRPXRP · XRP Ledger
+        0.6130
+        +3.25%"
+  [47] button "History"
+
+Accessibility tree:
+Page text: Global Pilgrim TRADE OVERVIEW Home Markets Spot Trading Futures 100× Margin AUTOMATION Trading Bots LIVE Copy Trading Earn FINANCE Wallet Funding P2P Trading History ACCOUNT Notifications Profile Security Help & Support DO David Okafor GPT-1001 · Verified ⌘K Total $39,691.07 Deposit DO Good afternoon, David Here is your portfolio overview and live market activity. Transfer Withdraw Deposit TOTAL ACCOUNT VALUE LIVE $39,691.07 Available $30,900.87 · Margin used $4,200.00 TODAY'S PNL +$647.83 ROI +7.96% Trade now Deposit Withdraw Transfer Swap Wallet balance $20,270.75 Margin balance $4,200.00 Unrealized PnL +$397.75 Asset allocation 6 wallets $39.7K Total Spot $18,421 Futures $12,480 Margin $4,200 Earn $2,100 Funding / P2P $2,490 Realized PnL $1,840.62 Account tier Platinum Available balance $30,900.87 Ready to trade Unrealized PnL +$348.67 2 open positions Realized PnL $1,840.62 Closed positions ROI +7.96% Since account opening Open positions Open terminal PAIR SIZE ENTRY MARK PNL ₿ BTC/USDT LONG · 20× $1,000 66,842.10 67,829.80 +$319.02 Close Ξ ETH/USDT SHORT · 10× $600 3,560.20 3,528.67 +$78.73 Close Auto-Robot IDLE Momentum 6s Executes every 6s on BTC/USDT Execution cycles 0 Win rate 0% Last signal — Activate robot Market watch All markets ASSET PRICE 24H TREND ₿ Bitcoin BTC · Bitcoin 67,908.29 +2.51% Ξ Ethereum ETH · Ethereum 3,513.48 +1.89% S Solana SOL · Solana 178.40 +4.71% P Pilgrim Coin PGC · Global Pilgrim Network 12.43 +6.12% B BNB BNB · BNB Chain 592.70 -0.75% X XRP XRP · XRP Ledger 0.6130 +3.25% Recent activity History Deposit $25,000.00 Completed 02 Oct, 12:11 Deposit $5,000.00 Completed 10 Nov, 12:11 Withdrawal $1,200.00 Approved 22 Nov, 12:11 Trade PnL $1,840.62 Completed 29 Nov, 12:11 Risk notice: Leverage magnifies both profits and losses. Automated strategies do not guarantee returns.
+
+Screenshot: /workspace/.screenshots/step_005.png
+Use see-image to view: /workspace/.screenshots/step_005.png
+=== END ===

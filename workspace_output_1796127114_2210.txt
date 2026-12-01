@@ -1,0 +1,30 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html#/dashboard
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: Clicked: [6]
+
+Interactive elements (40):
+  [7] a "Home" -> #/dashboard
+  [8] a "Markets" -> #/markets
+  [9] a "Spot Trading" -> #/spot
+  [10] a "Futures100×" -> #/futures
+  [11] a "Margin" -> #/margin
+  [12] a "Trading BotsLIVE" -> #/bots
+  [13] a "Copy Trading" -> #/copy
+  [14] a "Earn" -> #/earn
+  [15] a "Wallet" -> #/wallet
+  [16] a "Funding" -> #/funding
+  [17] a "P2P Trading" -> #/p2p
+  [18] a "History" -> #/history
+  [19] a "Notifications" -> #/notifications
+  [20] a "Profile" -> #/profile
+  [21] a "Security" -> #/security
+  [22] a "Help & Support" -> #/help
+  [24] input type="text"
+  [25] button "Deposit"
+  [26] button
+  [27] button
+  [28] button "Transfer"
+  [29] button "Withdraw"
+  [30] button "Deposit"
+  [31] button "Trade now"

@@ -1,0 +1,7 @@
+76:.brand-mark svg{width:24px;height:24px}
+166:.side-brand .brand-mark svg{width:20px;height:20px}
+175:.nav-item svg{width:17px;height:17px;flex:none;opacity:.85}
+188:.side-user svg{width:14px;height:14px;margin-left:auto;color:#5d6a80}
+207:.icon-btn svg{width:16px;height:16px}
+256:.stat .st-icon svg{width:15px;height:15px}
+331:.ctool svg{width:13px;height:13px}

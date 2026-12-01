@@ -1,0 +1,127 @@
+    if (G.session.role === 'admin') {
+      $('#sideUser').innerHTML = `<div class="avatar gold">${U.initials(S.owner.name)}</div><div style="min-width:0"><div class="su-name">${S.owner.name.split(' ')[0]} A.</div><div class="su-role">Owner · Full access</div></div>${G.icons.shield}`;
+    } else {
+      const cu = G.customer(G.session.id);
+      $('#sideUser').innerHTML = `<div class="avatar">${U.initials(cu.name)}</div><div style="min-width:0"><div class="su-name">${U.esc(cu.name)}</div><div class="su-role">${cu.id} · ${cu.kyc}</div></div>${G.icons.user}`;
+    }
+  }
+
+  function enterApp() {
+    $('#cover').style.display = 'none';
+    $('#app').classList.remove('hidden');
+    renderNav(); renderSideUser(); renderTop();
+    if (!location.hash || location.hash === '#/') location.hash = G.session.role === 'admin' ? '#/admin' : '#/dashboard';
+    route();
+  }
+
+  G.go = function (r) { location.hash = '#/' + r; };
+
+  /* ---------------- router ---------------- */
+  function route() {
+    if (!G.session) return;
+    const r = location.hash.replace('#/', '') || (G.session.role === 'admin' ? 'admin' : 'dashboard');
+    UI.route = r;
+    const view = $('#view');
+    const cu = G.session.role === 'customer' ? G.customer(G.session.id) : null;
+    if (G.session.role === 'admin' && !r.startsWith('admin')) { location.hash = '#/admin'; return; }
+    if (G.session.role === 'customer' && r.startsWith('admin')) { location.hash = '#/dashboard'; return; }
+
+    const map = {
+      dashboard: () => viewDashboard(cu), markets: () => viewMarkets(cu), spot: () => viewTerminal(cu, 'spot'),
+      futures: () => viewTerminal(cu, 'futures'), margin: () => viewTerminal(cu, 'margin'), bots: () => viewBots(cu),
+      copy: () => viewCopy(cu), earn: () => viewEarn(cu), wallet: () => viewWallet(cu), funding: () => viewFunding(cu),
+      p2p: () => viewP2P(cu), history: () => viewHistory(cu), notifications: () => viewNotifications(cu),
+      profile: () => viewProfile(cu), security: () => viewSecurity(cu), help: () => viewHelp(cu),
+      admin: () => G.renderAdmin('overview'), 'admin-users': () => G.renderAdmin('users'),
+      'admin-deposits': () => G.renderAdmin('deposits'), 'admin-withdrawals': () => G.renderAdmin('withdrawals'),
+      'admin-robot': () => G.renderAdmin('robot'), 'admin-ledger': () => G.renderAdmin('ledger'),
+      'admin-markets': () => G.renderAdmin('markets'), 'admin-audit': () => G.renderAdmin('audit'),
+      'admin-security': () => G.renderAdmin('security'), 'admin-settings': () => G.renderAdmin('settings')
+    };
+    (map[r] || map.dashboard)();
+    markNav(); renderTop(); renderSideUser();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    $('#sidebar').classList.remove('open');
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------------- helpers ---------------- */
+  function totalBalance(cu) {
+    if (!cu) return 0;
+    return Object.values(cu.balances).reduce((a, b) => a + b, 0);
+  }
+  G.totalBalance = totalBalance;
+
+  function coinIcon(sym, size) {
+    const c = G.coinMap[sym] || { color: '#2a3852', glyph: sym.slice(0, 1) };
+    const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .38)}px` : '';
+    return `<span class="coin-ico" style="background:${c.color};color:${lightColor(c.color)};${st}">${c.glyph || c.sym.slice(0, 1)}</span>`;
+  }
+  function lightColor(hex) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? '#101418' : '#fff';
+  }
+  G.coinIcon = coinIcon;
+
+  function chgTag(v) { return `<span class="${v >= 0 ? 'up' : 'down'}">${U.pct(v)}</span>`; }
+  function statusTag(st) {
+    const m = { Completed: 'green', Approved: 'green', Active: 'green', Verified: 'green', Pending: 'gold', Processing: 'blue', Rejected: 'red', Suspended: 'red', Unverified: 'grey', Failed: 'red' };
+    return `<span class="tag ${m[st] || 'grey'}">${st}</span>`;
+  }
+  G.statusTag = statusTag;
+  G.chgTag = chgTag;
+
+  function pageHead(title, sub, actions) {
+    return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="page-actions">${actions || ''}</div></div>`;
+  }
+
+  function qrSVG(seed) {
+    const n = 21, r = U.seeded(U.hash(seed));
+    let cells = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const finder = (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+      let on = finder ? ((x % 6 === 0 || y % 6 === 0 || (x > 1 && x < 5 && y > 1 && y < 5) || (x > n - 7 && x < n - 3 && y > 1 && y < 5) || (x > 1 && x < 5 && y > n - 7 && y < n - 3))) : r() > 0.52;
+      if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+    }
+    return `<svg viewBox="0 0 ${n} ${n}" style="width:118px;height:118px;background:#fff;padding:6px;border-radius:8px" shape-rendering="crispEdges"><g fill="#0a101b">${cells}</g></svg>`;
+  }
+
+  /* =========================================================
+     DASHBOARD
+=== pageHead ===
+214:  function pageHead(title, sub, actions) {
+215-    return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="page-actions">${actions || ''}</div></div>`;
+216-  }
+217-
+218-  function qrSVG(seed) {
+219-    const n = 21, r = U.seeded(U.hash(seed));
+220-    let cells = '';
+221-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+222-      const finder = (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+223-      let on = finder ? ((x % 6 === 0 || y % 6 === 0 || (x > 1 && x < 5 && y > 1 && y < 5) || (x > n - 7 && x < n - 3 && y > 1 && y < 5) || (x > 1 && x < 5 && y > n - 7 && y < n - 3))) : r() > 0.52;
+224-      if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+225-    }
+226-    return `<svg viewBox="0 0 ${n} ${n}" style="width:118px;height:118px;background:#fff;padding:6px;border-radius:8px" shape-rendering="crispEdges"><g fill="#0a101b">${cells}</g></svg>`;
+=== statusTag ===
+207:  function statusTag(st) {
+208-    const m = { Completed: 'green', Approved: 'green', Active: 'green', Verified: 'green', Pending: 'gold', Processing: 'blue', Rejected: 'red', Suspended: 'red', Unverified: 'grey', Failed: 'red' };
+209-    return `<span class="tag ${m[st] || 'grey'}">${st}</span>`;
+210-  }
+211-  G.statusTag = statusTag;
+212-  G.chgTag = chgTag;
+213-
+214-  function pageHead(title, sub, actions) {
+215-    return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="page-actions">${actions || ''}</div></div>`;
+=== coinIcon ===
+194:  function coinIcon(sym, size) {
+195-    const c = G.coinMap[sym] || { color: '#2a3852', glyph: sym.slice(0, 1) };
+196-    const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .38)}px` : '';
+197-    return `<span class="coin-ico" style="background:${c.color};color:${lightColor(c.color)};${st}">${c.glyph || c.sym.slice(0, 1)}</span>`;
+198-  }
+199-  function lightColor(hex) {
+200-    const h = hex.replace('#', '');
+201-    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+202-    return (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? '#101418' : '#fff';
+203-  }
+204-  G.coinIcon = coinIcon;

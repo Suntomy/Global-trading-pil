@@ -1,0 +1,17 @@
+-rw-r--r-- 1 root root 7569 Dec  1 12:08 index.html
+
+assets/css:
+total 44
+drwxr-xr-x 2 root root  4096 Dec  1 12:06 .
+drwxr-xr-x 4 root root  4096 Dec  1 12:07 ..
+-rw-r--r-- 1 root root 33281 Dec  1 12:13 style.css
+
+assets/js:
+total 220
+drwxr-xr-x 2 root root   4096 Dec  1 12:11 .
+drwxr-xr-x 4 root root   4096 Dec  1 12:07 ..
+-rw-r--r-- 1 root root  58161 Dec  1 12:11 admin.js
+-rw-r--r-- 1 root root 103775 Dec  1 12:09 app.js
+-rw-r--r-- 1 root root  16598 Dec  1 12:08 chart.js
+-rw-r--r-- 1 root root  28161 Dec  1 12:16 data.js
+6

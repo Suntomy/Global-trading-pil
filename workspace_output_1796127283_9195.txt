@@ -1,0 +1,8 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=2#/admin-users
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: approved:Completed before:980.4 after:2180.4
+
+Interactive elements (14):
+  [7] a "Overview" -> #/admin
+  [8] a "Customers" -> #/admin-users

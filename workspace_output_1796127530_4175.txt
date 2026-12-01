@@ -1,0 +1,10 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=4#/admin
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: admin
+
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html?v=4#/admin-ledger
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: DR 72690.62 CR 72690.62 diff 0.0000
+

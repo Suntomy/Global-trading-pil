@@ -1,0 +1,19 @@
+total 3796
+drwxr-xr-x  6 user user   4096 Dec  1 12:05 .
+drwxr-xr-x 20 root root   4096 Nov 20 19:51 ..
+drwxr-xr-x  4 user user   4096 Nov 20 03:29 .agent_hooks
+drwxr-xr-x 10 root root   4096 Dec  1 12:05 .browser_data
+drwxr-xr-x  3 root root   4096 Nov 20 19:49 .psiphon_data
+-rw-r--r--  1 root root 351542 Dec  1 12:05 Screenshot_2026-12-01-12-30-59-545_com.zhiliaoapp.musically.jpg
+-rw-r--r--  1 root root 343149 Dec  1 12:05 Screenshot_2026-12-01-12-31-11-642_com.zhiliaoapp.musically.jpg
+-rw-r--r--  1 root root 389883 Dec  1 12:05 Screenshot_2026-12-01-12-31-47-711_com.zhiliaoapp.musically.jpg
+-rw-r--r--  1 root root 378583 Dec  1 12:05 Screenshot_2026-12-01-12-41-17-868_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 359735 Dec  1 12:05 Screenshot_2026-12-01-12-41-28-268_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 342020 Dec  1 12:05 Screenshot_2026-12-01-12-41-39-024_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 304184 Dec  1 12:05 Screenshot_2026-12-01-12-41-55-820_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 362540 Dec  1 12:05 Screenshot_2026-12-01-12-42-07-052_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 308309 Dec  1 12:05 Screenshot_2026-12-01-12-42-17-542_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 323044 Dec  1 12:05 Screenshot_2026-12-01-12-42-31-078_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 377535 Dec  1 12:05 Screenshot_2026-12-01-12-43-04-382_com.openai.chatgpt.jpg
+drwxr-xr-x  2 root root   4096 Dec  1 12:05 outputs
+Tue Dec  1 12:05:15 UTC 2026

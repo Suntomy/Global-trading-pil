@@ -1,0 +1,80 @@
+assets/js/data.js:129:  G.coins = COINS;
+assets/js/data.js:130:  G.coinMap = {}; COINS.forEach(c => G.coinMap[c.sym] = c);
+assets/js/data.js:142:  G.TF = { '1s': 1, '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '2h': 7200, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000 };
+assets/js/data.js:145:  G.buildCandles = function (sym, tfKey, n = 160) {
+assets/js/data.js:209:      ts, note: note || '', entries: G.ledgerEntries(type, amount, cust.name)
+assets/js/data.js:243:  G.ledgerEntries = function (type, amount, name) {
+assets/js/data.js:273:  G.load = function () {
+assets/js/data.js:285:  G.save = function () {
+assets/js/data.js:288:  G.reset = function () {
+assets/js/data.js:291:    G.save();
+assets/js/data.js:294:  G.state = G.load();
+assets/js/data.js:295:  G.session = null;
+assets/js/data.js:296:  G.customer = function (id) { return G.state.customers.find(c => c.id === id); };
+assets/js/data.js:299:  G.tickListeners = [];
+assets/js/data.js:300:  G.onTick = fn => G.tickListeners.push(fn);
+assets/js/data.js:302:  G.tickMarket = function () {
+assets/js/data.js:324:  setInterval(() => { G.save(); }, 15000);
+assets/js/data.js:327:  G.robotListeners = [];
+assets/js/data.js:328:  G.onRobot = fn => G.robotListeners.push(fn);
+assets/js/data.js:330:  G.robotCycle = function () {
+assets/js/data.js:374:      G.save();
+assets/js/data.js:381:  G.notify = function (customerId, title, body) {
+assets/js/data.js:385:    G.save();
+assets/js/data.js:388:  G.audit = function (actor, action, detail) {
+assets/js/data.js:391:    G.save();
+assets/js/app.js:17:  G.toast = function (title, msg, type) {
+assets/js/app.js:25:  G.modal = function (title, body, footer) {
+assets/js/app.js:32:  G.closeModal = function () { $('#modalRoot').classList.remove('open'); $('#modalRoot').innerHTML = ''; };
+assets/js/app.js:38:  G.login = function (role, email, pass) {
+assets/js/app.js:56:  G.logout = function () {
+assets/js/app.js:156:  G.go = function (r) { location.hash = '#/' + r; };
+assets/js/app.js:174:      admin: () => G.renderAdmin('overview'), 'admin-users': () => G.renderAdmin('users'),
+assets/js/app.js:175:      'admin-deposits': () => G.renderAdmin('deposits'), 'admin-withdrawals': () => G.renderAdmin('withdrawals'),
+assets/js/app.js:176:      'admin-robot': () => G.renderAdmin('robot'), 'admin-ledger': () => G.renderAdmin('ledger'),
+assets/js/app.js:177:      'admin-markets': () => G.renderAdmin('markets'), 'admin-audit': () => G.renderAdmin('audit'),
+assets/js/app.js:178:      'admin-security': () => G.renderAdmin('security'), 'admin-settings': () => G.renderAdmin('settings')
+assets/js/app.js:192:  G.totalBalance = totalBalance;
+assets/js/app.js:204:  G.coinIcon = coinIcon;
+assets/js/app.js:211:  G.statusTag = statusTag;
+assets/js/app.js:212:  G.chgTag = chgTag;
+assets/js/app.js:456:  G.setCat = function (c) { UI.marketCat = c; route(); };
+assets/js/app.js:458:  G.tradeSymbol = function (sym) {
+assets/js/app.js:464:  G.openAsset = function (sym) {
+assets/js/app.js:660:  G.resetChart = function () { if (UI.chart) { UI.chart.visible = 90; UI.chart.offset = 0; UI.chart.draw(); } };
+assets/js/app.js:670:  G.setAmt = function (pct) {
+assets/js/app.js:706:  G.placeOrder = function () {
+assets/js/app.js:738:    G.audit('Customer', 'Order executed', `${cu.id} · ${pos.side} ${UI.sym} ${U.usd(amt)} @ ${U.price(price)}`);
+assets/js/app.js:739:    G.save();
+assets/js/app.js:744:  G.closePosition = function (id) {
+assets/js/app.js:773:        entries: G.ledgerEntries('Commission', commission, cu.name)
+assets/js/app.js:776:    G.audit('Customer', 'Position closed', `${cu.id} · ${p.side} ${p.sym} · PnL ${U.usd(pnl)} · commission ${U.usd(commission)}`);
+assets/js/app.js:777:    G.save();
+assets/js/app.js:782:  G.cancelOrder = function (id) {
+assets/js/app.js:785:    o.status = 'Cancelled'; G.save(); G.toast('Order cancelled', `${o.side} ${o.sym}`); route();
+assets/js/app.js:882:  G.setBotField = function (k, v) {
+assets/js/app.js:884:    cu.bot[k] = v; G.save();
+assets/js/app.js:887:  G.toggleBot = function () {
+assets/js/app.js:893:      G.audit('Customer', 'Robot activated', `${cu.id} · ${bot.strategy} · ${bot.symbol}`);
+assets/js/app.js:897:      G.audit('Customer', 'Robot stopped', `${cu.id} · ${bot.trades} cycles`);
+assets/js/app.js:900:    G.save(); route();
+assets/js/app.js:902:  G.emergencyStop = function () {
+assets/js/app.js:904:    cu.bot.active = false; G.save();
+assets/js/app.js:905:    G.audit('Customer', 'Emergency stop', `${cu.id} · all automation halted`);
+assets/js/app.js:971:  G.setWalletTab = function (t) { UI.walletTab = t; route(); };
+assets/js/app.js:974:  G.openDeposit = function (preset) {
+assets/js/app.js:989:  G.submitDeposit = function () {
+assets/js/app.js:997:      entries: G.ledgerEntries('Deposit', amount, cu.name)
+assets/js/app.js:999:    G.notify(cu.id, 'Deposit submitted', `Your ${U.usd(amount)} deposit via ${method} is awaiting approval.`);
+assets/js/app.js:1000:    G.audit('Customer', 'Deposit requested', `${cu.id} · ${U.usd(amount)} · ${method}`);
+assets/js/app.js:1001:    G.save(); G.closeModal();
+assets/js/app.js:1006:  G.openWithdraw = function () {
+assets/js/app.js:1019:  G.submitWithdraw = function () {
+assets/js/app.js:1030:      entries: G.ledgerEntries('Withdrawal', amount, cu.name)
+assets/js/app.js:1032:    G.notify(cu.id, 'Withdrawal requested', `${U.usd(amount)} via ${method} is pending administrator approval.`);
+assets/js/app.js:1033:    G.audit('Customer', 'Withdrawal requested', `${cu.id} · ${U.usd(amount)} · ${method} · ${dest}`);
+assets/js/app.js:1034:    G.save(); G.closeModal();
+assets/js/app.js:1039:  G.openTransfer = function () {
+assets/js/app.js:1054:  G.submitTransfer = function () {
+assets/js/app.js:1065:    G.audit('Customer', 'Internal transfer', `${cu.id} · ${U.usd(amt)} · ${from} → ${to}`);
+assets/js/app.js:1066:    G.save(); G.closeModal(); G.toast('Transfer complete', `${U.usd(amt)} moved to ${to} wallet.`); route();

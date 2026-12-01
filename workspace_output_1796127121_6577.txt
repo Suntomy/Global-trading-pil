@@ -1,0 +1,25 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html#/dashboard
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: ERROR: click failed — TimeoutError: Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator(":nth-match(a, button, input, select, textarea, [role='button'], 2)")
+    - locator resolved to <button data-role="admin">Administrator</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    10 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+
+Interactive elements (40):
+  [7] a "Home" -> #/dashboard
+  [8] a "Markets" -> #/markets

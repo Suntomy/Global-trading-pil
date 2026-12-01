@@ -1,0 +1,30 @@
+=== BROWSER STATE ===
+URL: http://localhost:8080/index.html#/admin
+Title: Global Pilgrim Trade — Multi-Asset Trading Ecosystem
+Result: JS result: submitted
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (21):
+  [7] a "Overview" -> #/admin
+  [8] a "Customers" -> #/admin-users
+  [9] a "Deposits2" -> #/admin-deposits
+  [10] a "Withdrawals1" -> #/admin-withdrawals
+  [11] a "Robot DeskLIVE" -> #/admin-robot
+  [12] a "Markets & Pairs" -> #/admin-markets
+  [13] a "Double-Entry Ledger" -> #/admin-ledger
+  [14] a "Audit Log" -> #/admin-audit
+  [15] a "Security Centre" -> #/admin-security
+  [16] a "System Settings" -> #/admin-settings
+  [18] input type="text"
+  [19] button
+  [20] button
+  [21] button "Export ledger"
+  [22] button "Create customer"
+  [23] button "Review"
+  [24] button "Review"
+  [25] button "Open"
+  [26] button "Open"
+  [27] button "Open"
+  [28] button "Open"
+
+Accessibility tree:

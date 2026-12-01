@@ -1,0 +1,2 @@
+1523:    $$('.login-tabs button').forEach(b => b.onclick = () => {
+1524:      $$('.login-tabs button').forEach(x => x.classList.toggle('active', x === b));

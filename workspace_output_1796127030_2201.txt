@@ -1,0 +1,64 @@
+     DASHBOARD
+     ========================================================= */
+  function viewDashboard(cu) {
+    const total = totalBalance(cu);
+    const posPnl = (cu.positions || []).reduce((a, p) => a + (p.pnl || 0), 0);
+    const today = cu.pnl.today;
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
+    const posRows = (cu.positions || []).map(p => {
+      const c = G.coinMap[p.sym];
+      return `<tr>
+        <td><div class="coin-cell">${coinIcon(p.sym)}<div><div class="cc-name">${p.sym}/USDT</div><div class="cc-sub">${p.side} · ${p.lev}×</div></div></div></td>
+        <td class="num">${U.usd(p.size, 0)}</td>
+        <td class="num">${U.price(p.entry)}</td>
+        <td class="num">${U.price(p.mark)}</td>
+        <td class="num ${p.pnl >= 0 ? 'up' : 'down'}" data-pos-pnl="${p.id}">${p.pnl >= 0 ? '+' : ''}${U.usd(p.pnl)}</td>
+        <td class="num"><button class="btn btn-ghost btn-xs" onclick="GPT.closePosition('${p.id}')">Close</button></td>
+      </tr>`;
+    }).join('');
+
+    const recent = S.transactions.filter(t => t.customerId === cu.id).slice(0, 5).map(t => `<tr>
+      <td>${t.type}</td><td class="num">${U.usd(t.amount)}</td><td>${statusTag(t.status)}</td>
+      <td class="muted">${U.dt(t.ts)}</td></tr>`).join('');
+
+    const marketsMini = ['BTC', 'ETH', 'SOL', 'PGC', 'BNB', 'XRP'].map(sym => {
+      const c = G.coinMap[sym];
+      return `<tr onclick="GPT.openAsset('${sym}')" style="cursor:pointer">
+        <td><div class="coin-cell">${coinIcon(sym)}<div><div class="cc-name">${c.name}</div><div class="cc-sub">${c.sym} · ${c.net}</div></div></div></td>
+        <td class="num" data-live-price="${sym}">${U.price(c.price)}</td>
+        <td class="num" data-live-chg="${sym}">${chgTag(c.chg)}</td>
+---
+232:  function viewDashboard(cu) {
+233-    const total = totalBalance(cu);
+234-    const posPnl = (cu.positions || []).reduce((a, p) => a + (p.pnl || 0), 0);
+235-    const today = cu.pnl.today;
+236-    const hour = new Date().getHours();
+237-    const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+238-
+239-    const posRows = (cu.positions || []).map(p => {
+240-      const c = G.coinMap[p.sym];
+241-      return `<tr>
+242-        <td><div class="coin-cell">${coinIcon(p.sym)}<div><div class="cc-name">${p.sym}/USDT</div><div class="cc-sub">${p.side} · ${p.lev}×</div></div></div></td>
+243-        <td class="num">${U.usd(p.size, 0)}</td>
+244-        <td class="num">${U.price(p.entry)}</td>
+245-        <td class="num">${U.price(p.mark)}</td>
+246-        <td class="num ${p.pnl >= 0 ? 'up' : 'down'}" data-pos-pnl="${p.id}">${p.pnl >= 0 ? '+' : ''}${U.usd(p.pnl)}</td>
+247-        <td class="num"><button class="btn btn-ghost btn-xs" onclick="GPT.closePosition('${p.id}')">Close</button></td>
+248-      </tr>`;
+249-    }).join('');
+250-
+251-    const recent = S.transactions.filter(t => t.customerId === cu.id).slice(0, 5).map(t => `<tr>
+252-      <td>${t.type}</td><td class="num">${U.usd(t.amount)}</td><td>${statusTag(t.status)}</td>
+---
+265:    $('#view').innerHTML = `
+394:    $('#view').innerHTML = `
+500:    $('#view').innerHTML = `
+806:    $('#view').innerHTML = `
+919:    $('#view').innerHTML = `
+1110:    $('#view').innerHTML = `
+1163:    $('#view').innerHTML = `
+1210:    $('#view').innerHTML = `
+1236:    $('#view').innerHTML = `
+1281:    $('#view').innerHTML = `
