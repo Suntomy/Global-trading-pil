@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Pilgrim Trade — Multi-Asset Trading Ecosystem</title>
+<meta name="description" content="Global Pilgrim Trade — professional crypto, futures, margin and multi-asset trading ecosystem with automated trading robots. Owner: Olawale Abdul-Ganiyu Adeshina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23f2c14e'/><text x='50' y='68' font-size='56' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23151007'>G</text></svg>">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<!-- ================= COVER / LOGIN ================= -->
+<section id="cover">
+  <div class="cover-wrap">
+    <div class="cover-left">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.8 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.8-3.9-9S9.4 5.7 12 3Z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Global Pilgrim Trade</div>
+          <div class="brand-sub">Trading Ecosystem</div>
+        </div>
+      </div>
+
+      <div class="cover-hero">
+        <div class="cover-badge"><span class="pulse-dot"></span> LIVE · Global Pilgrim Network · Vacuum Satellite Link</div>
+        <h1>One terminal.<br><span class="grad">Every market.</span><br>Automated 24/7.</h1>
+        <p>Professional spot, futures and margin trading across crypto, Pilgrim Coin, stocks, commodities and FX — with a six-second momentum robot, institutional-grade charting and a protected owner command centre.</p>
+
+        <div class="hero-stats">
+          <div class="hs"><b>26+</b><span>Markets</span></div>
+          <div class="hs"><b>100×</b><span>Max Leverage</span></div>
+          <div class="hs"><b>6s</b><span>Robot Cycle</span></div>
+          <div class="hs"><b>10%</b><span>Admin Commission</span></div>
+        </div>
+
+        <div class="cover-feats">
+          <div class="cf"><i>⚡</i><b>Auto-Robot Engine</b><span>Executes every 6 seconds on momentum</span></div>
+          <div class="cf"><i>🛰️</i><b>Satellite Market Feed</b><span>Live multi-asset price stream</span></div>
+          <div class="cf"><i>🛡️</i><b>Owner Command Centre</b><span>Full audit, ledger & approvals</span></div>
+        </div>
+      </div>
+
+      <div class="cover-foot">
+        <span>Owner: <b>Olawale Abdul-Ganiyu Adeshina</b></span>
+        <span>·</span>
+        <span>Global Pilgrim Trading</span>
+        <span>·</span>
+        <span>© 2026</span>
+      </div>
+    </div>
+
+    <div class="cover-right">
+      <div class="login-card">
+        <div class="login-head">
+          <h2>Access your terminal</h2>
+          <p>Accounts are issued by the platform administrator</p>
+        </div>
+
+        <div class="login-tabs">
+          <button class="active" data-role="customer">Customer</button>
+          <button data-role="admin">Administrator</button>
+        </div>
+
+        <div id="loginErr" class="login-err hidden"></div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="field">
+            <label>Email address</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+              <input class="input" type="email" id="loginEmail" placeholder="you@globalpilgrim.trade" required>
+            </div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="input" type="password" id="loginPass" placeholder="••••••••" required>
+              <span class="eye" id="togglePass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg></span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;font-size:11.5px;color:#7f8da6">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="rememberMe" checked style="accent-color:#f2c14e"> Remember this device</label>
+            <a href="#" onclick="return false" style="color:#c9b06a">Forgot password?</a>
+          </div>
+          <button class="btn btn-gold btn-block login-btn" type="submit" id="loginBtn">Sign in to terminal</button>
+        </form>
+
+        <div class="login-hint">
+          <b style="color:#a9b6cc">Demo access</b><br>
+          Customer — <code>demo@pilgrim.trade</code> / <code>demo123</code><br>
+          Administrator — <code>admin@globalpilgrim.trade</code> / <code>admin123</code>
+        </div>
+        <div class="login-legal">Simulated environment for demonstration. Market data and balances are synthetic. Trading involves substantial risk; leverage magnifies both gains and losses.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.8 3.9 9S14.6 18.3 12 21c-2.6-2.7-3.9-5.8-3.9-9S9.4 5.7 12 3Z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Global Pilgrim</div>
+        <div class="brand-sub">Trade</div>
+      </div>
+    </div>
+    <div class="side-scroll" id="nav"></div>
+    <div class="side-foot">
+      <div class="side-user" id="sideUser"></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="top-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search markets, coins, orders…">
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="top-right" id="topRight"></div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<div class="modal-root" id="modalRoot"></div>
+<div id="toasts"></div>
+<div class="chart-tip" id="chartTip"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/chart.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
