@@ -139,7 +139,940 @@
 <div class="modal-root" id="modalRoot"></div>
 <div id="toasts"></div>
 <div class="chart-tip" id="chartTip"></div>
+<script> 
+cat > ~/GPB_UNIVERSAL_SERVICES/final_check.sh <<'BASH'
+#!/data/data/com.termux/files/usr/bin/bash
 
+ROOT="$HOME/GPB_UNIVERSAL_SERVICES"
+REPORT="$ROOT/FINAL_INSTALLATION_REPORT.txt"
+
+mkdir -p "$ROOT"
+cd "$ROOT" || exit 1
+
+echo "=========================================="
+echo " GLOBAL PILGRIM BANK - FINAL SYSTEM CHECK"
+echo "=========================================="
+
+{
+echo "GPB FINAL INSTALLATION REPORT"
+echo "Date: $(date)"
+echo "Project: $ROOT"
+echo
+
+echo "1. CHECKING REQUIRED PACKAGES"
+for p in python node npm git; do
+    if command -v "$p" >/dev/null 2>&1; then
+        echo "PASS: $p - $($p --version 2>&1 | head -1)"
+    else
+        echo "MISSING: $p"
+    fi
+done
+echo
+
+echo "2. CHECKING ROBOT INSTALLATION FILES"
+for f in gpb_human_sense.py start_robot.sh robot_config.json; do
+    if [ -f "$ROOT/$f" ]; then
+        echo "FOUND: $f"
+    else
+        echo "MISSING: $f"
+    fi
+done
+echo
+
+echo "3. CHECKING PYTHON FILES"
+if command -v python >/dev/null 2>&1; then
+    while IFS= read -r -d '' f; do
+        if python -m py_compile "$f" 2>/dev/null; then
+            echo "PASS: $f"
+        else
+            echo "ERROR: $f"
+        fi
+    done < <(find "$ROOT" \
+        -type d \( -name node_modules -o -name .git -o -name .venv -o -name venv \) -prune \
+        -o -type f -name "*.py" -print0)
+fi
+echo
+
+echo "4. CHECKING JAVASCRIPT FILES"
+if command -v node >/dev/null 2>&1; then
+    while IFS= read -r -d '' f; do
+        if node --check "$f" >/dev/null 2>&1; then
+            echo "PASS: $f"
+        else
+            echo "ERROR: $f"
+            node --check "$f" 2>&1
+        fi
+    done < <(find "$ROOT" \
+        -type d \( -name node_modules -o -name .git -o -name .venv -o -name venv \) -prune \
+        -o -type f -name "*.js" -print0)
+fi
+echo
+
+echo "5. CHECKING IMPORTANT PROJECT FILES"
+for f in server.js package.json bank_directory.py; do
+    if [ -f "$ROOT/$f" ]; then
+        echo "FOUND: $f"
+    else
+        echo "NOT FOUND: $f"
+    fi
+done
+echo
+
+echo "6. CHECKING ROBOT SCANNER"
+if [ -f "$ROOT/gpb_human_sense.py" ]; then
+    python "$ROOT/gpb_human_sense.py" scan 2>&1
+else
+    echo "Robot scanner is not installed."
+fi
+echo
+
+echo "7. CHECKING LOCAL SERVICE PORTS"
+python - <<'PY'
+import socket
+for port in (3000, 3100, 3180, 3190, 3195):
+    s = socket.socket()
+    s.settimeout(1)
+    result = s.connect_ex(("127.0.0.1", port))
+    print(f"Port {port}: " + ("RUNNING / OPEN" if result == 0 else "NOT LISTENING"))
+    s.close()
+PY
+echo
+
+echo "8. CHECKING ROBOT SCRIPT PERMISSIONS"
+if [ -f "$ROOT/start_robot.sh" ]; then
+    chmod +x "$ROOT/start_robot.sh"
+    echo "Corrected executable permission: start_robot.sh"
+fi
+
+echo
+echo "CHECK FINISHED"
+echo "This report does not certify live banking or payment connectivity."
+} 2>&1 | tee "$REPORT"
+
+echo
+echo "REPORT SAVED: $REPORT"
+echo "=========================================="
+BASH
+
+chmod +x ~/GPB_UNIVERSAL_SERVICES/final_check.sh
+bash ~/GPB_UNIVERSAL_SERVICES/final_check.sh
+      </scrip>
+  <script> 
+"use strict";
+
+/*
+ GLOBAL PILGRIM BANK PLC
+ MASTER REPAIR & INTEGRATION MANAGER
+ Version: 1.0.0
+
+ MODULES:
+ 1. Banking system audit
+ 2. Trading platform audit
+ 3. Robot integration audit
+ 4. Broker/exchange connectivity
+ 5. File integrity and syntax checks
+ 6. Timestamped backup
+ 7. Security checks
+ 8. Console Ninja logging
+ 9. Live trading readiness assessment
+
+ SAFETY:
+ - Never moves or overwrites original files.
+ - Never prints API keys or passwords.
+ - Never creates fake account balances.
+ - Never executes real trades.
+ - Never performs deposits or withdrawals.
+ - Never activates live trading.
+*/
+
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+const crypto = require("crypto");
+const net = require("net");
+const { spawnSync } = require("child_process");
+
+// ==================================================
+// 1. MASTER CONFIGURATION
+// ==================================================
+
+const CONFIG = {
+    name: "GLOBAL PILGRIM BANK PLC",
+    version: "1.0.0",
+
+    mode: "SAFE",
+
+    allowFileMovement: false,
+    allowOverwrite: false,
+    allowAutomaticRepair: false,
+
+    allowLiveOrders: false,
+    allowWithdrawals: false,
+    allowDeposits: false,
+
+    backupBeforeChanges: true,
+
+    excludedDirectories: [
+        "node_modules",
+        ".git",
+        ".venv",
+        "venv",
+        "dist",
+        "build",
+        "coverage",
+        "backups",
+        ".next"
+    ],
+
+    excludedFiles: [
+        ".env",
+        ".env.local",
+        ".env.production",
+        "id_rsa",
+        "id_ed25519"
+    ],
+
+    ports: [3000, 3100, 3180, 3190, 3195],
+
+    requiredBankFiles: [
+        "server.js",
+        "package.json",
+        "bank_directory.py"
+    ],
+
+    robotFiles: [
+        "gpb_human_sense.py",
+        "start_robot.sh",
+        "robot_config.json"
+    ],
+
+    tradingFiles: [
+        "trading.js",
+        "trading.html",
+        "robot.js",
+        "broker.js",
+        "exchange.js"
+    ]
+};
+
+// Set GPB_ROOTS to a comma-separated list of project folders.
+// Defaults are used when GPB_ROOTS is not supplied.
+
+const DEFAULT_ROOTS = [
+    path.join(os.homedir(), "GPB_UNIVERSAL_SERVICES"),
+    path.join(os.homedir(), "Global_Pilgrim_Trade")
+];
+
+const ROOTS = (
+    process.env.GPB_ROOTS
+        ? process.env.GPB_ROOTS.split(",").map(x => path.resolve(x.trim()))
+        : DEFAULT_ROOTS.filter(fs.existsSync)
+);
+
+if (ROOTS.length === 0) {
+    ROOTS.push(process.cwd());
+}
+
+// ==================================================
+// 2. REPORTING AND CONSOLE NINJA LOGGING
+// ==================================================
+
+const results = [];
+
+function log(section, message, status = "INFO") {
+    const entry = {
+        timestamp: new Date().toISOString(),
+        section,
+        status,
+        message
+    };
+
+    results.push(entry);
+
+    const line = `[GPB ${status}] [${section}] ${message}`;
+
+    if (status === "ERROR") console.error(line);
+    else if (status === "WARN") console.warn(line);
+    else console.log(line);
+}
+
+function separator() {
+    console.log("------------------------------------------");
+}
+
+// ==================================================
+// 3. FILE SECURITY
+// ==================================================
+
+function isExcluded(file) {
+    const base = path.basename(file);
+
+    return (
+        CONFIG.excludedFiles.includes(base) ||
+        base.startsWith(".env.") ||
+        /\.(pem|key|p12|pfx|keystore)$/i.test(base) ||
+        /secret|credential|private.?key/i.test(base)
+    );
+}
+
+function walkDirectory(root, callback) {
+    if (!fs.existsSync(root)) {
+        log("FILES", `Project directory missing: ${root}`, "WARN");
+        return;
+    }
+
+    function walk(dir) {
+        let entries;
+
+        try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch (error) {
+            log("FILES", `Cannot read ${dir}: ${error.message}`, "WARN");
+            return;
+        }
+
+        for (const entry of entries) {
+            const full = path.join(dir, entry.name);
+
+            if (entry.isDirectory()) {
+                if (
+                    CONFIG.excludedDirectories.includes(entry.name) ||
+                    entry.isSymbolicLink?.()
+                ) continue;
+
+                walk(full);
+            } else if (entry.isFile()) {
+                callback(full);
+            }
+        }
+    }
+
+    walk(root);
+}
+
+// ==================================================
+// 4. TIMESTAMPED BACKUP
+// ==================================================
+
+function createBackup(root) {
+    if (!CONFIG.backupBeforeChanges) return;
+
+    const timestamp = new Date()
+        .toISOString()
+        .replace(/[:.]/g, "-");
+
+    const backup = path.join(
+        root,
+        "backups",
+        `GPB_SAFE_BACKUP_${timestamp}`
+    );
+
+    fs.mkdirSync(backup, { recursive: true });
+
+    let count = 0;
+    const manifest = [];
+
+    walkDirectory(root, file => {
+        if (file.startsWith(backup + path.sep)) return;
+        if (isExcluded(file)) return;
+
+        let stat;
+
+        try {
+            stat = fs.statSync(file);
+        } catch {
+            return;
+        }
+
+        // Avoid copying exceptionally large files.
+        if (stat.size > 20 * 1024 * 1024) {
+            manifest.push({
+                file: path.relative(root, file),
+                status: "SKIPPED_LARGE_FILE",
+                size: stat.size
+            });
+            return;
+        }
+
+        try {
+            const relative = path.relative(root, file);
+            const destination = path.join(backup, relative);
+
+            fs.mkdirSync(path.dirname(destination), {
+                recursive: true
+            });
+
+            fs.copyFileSync(file, destination);
+
+            const hash = crypto
+                .createHash("sha256")
+                .update(fs.readFileSync(file))
+                .digest("hex");
+
+            manifest.push({
+                file: relative,
+                status: "BACKED_UP",
+                sha256: hash
+            });
+
+            count++;
+        } catch (error) {
+            log("BACKUP", `${file}: ${error.message}`, "WARN");
+        }
+    });
+
+    fs.writeFileSync(
+        path.join(backup, "backup_manifest.json"),
+        JSON.stringify(manifest, null, 2)
+    );
+
+    log("BACKUP", `${count} files backed up to ${backup}`, "PASS");
+}
+
+// ==================================================
+// 5. PROJECT FILE INVENTORY
+// ==================================================
+
+function auditFiles(root) {
+    log("FILES", `Scanning project: ${root}`);
+
+    const inventory = {
+        html: [],
+        css: [],
+        javascript: [],
+        python: [],
+        json: [],
+        other: []
+    };
+
+    walkDirectory(root, file => {
+        const ext = path.extname(file).toLowerCase();
+
+        const group = {
+            ".html": "html",
+            ".htm": "html",
+            ".css": "css",
+            ".js": "javascript",
+            ".cjs": "javascript",
+            ".mjs": "javascript",
+            ".py": "python",
+            ".json": "json"
+        }[ext] || "other";
+
+        inventory[group].push(file);
+    });
+
+    for (const [type, files] of Object.entries(inventory)) {
+        log("INVENTORY", `${type}: ${files.length} files`);
+    }
+
+    return inventory;
+}
+
+// ==================================================
+// 6. FILE ARRANGEMENT RECOMMENDATIONS
+// ==================================================
+
+function suggestOrganization(inventory, root) {
+    const folders = {
+        html: "frontend",
+        css: "frontend/css",
+        javascript: "src",
+        python: "robot",
+        json: "config"
+    };
+
+    for (const [type, files] of Object.entries(inventory)) {
+        for (const file of files) {
+            const recommended = folders[type] || "other";
+
+            const current = path.relative(root, file);
+
+            if (
+                !current.startsWith(recommended + path.sep) &&
+                !current.startsWith("backups" + path.sep)
+            ) {
+                log(
+                    "ORGANIZATION",
+                    `${current} -> suggested location: ${recommended}/`,
+                    "WARN"
+                );
+            }
+        }
+    }
+
+    log(
+        "ORGANIZATION",
+        "Suggestions only. No original files were moved."
+    );
+}
+
+// ==================================================
+// 7. JAVASCRIPT SYNTAX AUDIT
+// ==================================================
+
+function checkJavaScript(files) {
+    for (const file of files) {
+        if (file === __filename) continue;
+
+        const check = spawnSync(
+            process.execPath,
+            ["--check", file],
+            {
+                encoding: "utf8",
+                timeout: 15000
+            }
+        );
+
+        if (check.status === 0) {
+            log("JAVASCRIPT", `Syntax PASS: ${file}`, "PASS");
+        } else {
+            log(
+                "JAVASCRIPT",
+                `Syntax ERROR: ${file} - ${check.stderr || check.error || "Check failed"}`,
+                "ERROR"
+            );
+        }
+    }
+}
+
+// ==================================================
+// 8. JSON CONFIGURATION AUDIT
+// ==================================================
+
+function checkJSON(files) {
+    for (const file of files) {
+        try {
+            JSON.parse(fs.readFileSync(file, "utf8"));
+            log("JSON", `Valid JSON: ${file}`, "PASS");
+        } catch (error) {
+            log("JSON", `Invalid JSON: ${file} - ${error.message}`, "ERROR");
+        }
+    }
+}
+
+// ==================================================
+// 9. PYTHON SYNTAX AUDIT
+// ==================================================
+
+function checkPython(files) {
+    for (const file of files) {
+        const code = spawnSync(
+            "python",
+            [
+                "-c",
+                "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())",
+                file
+            ],
+            { encoding: "utf8", timeout: 15000 }
+        );
+
+        if (code.status === 0) {
+            log("PYTHON", `Syntax PASS: ${file}`, "PASS");
+        } else {
+            log(
+                "PYTHON",
+                `Syntax ERROR: ${file} - ${code.stderr || "Python unavailable"}`,
+                "ERROR"
+            );
+        }
+    }
+}
+
+// ==================================================
+// 10. BANKING SYSTEM AUDIT
+// ==================================================
+
+function auditBanking(root) {
+    log("BANKING", "Checking GPB banking components");
+
+    for (const file of CONFIG.requiredBankFiles) {
+        const full = path.join(root, file);
+
+        log(
+            "BANKING",
+            `${file}: ${fs.existsSync(full) ? "FOUND" : "MISSING"}`,
+            fs.existsSync(full) ? "PASS" : "WARN"
+        );
+    }
+
+    const bankModules = [
+        "auth",
+        "accounts",
+        "transactions",
+        "ledger",
+        "webhooks",
+        "admin",
+        "cards",
+        "kyc",
+        "notifications"
+    ];
+
+    for (const module of bankModules) {
+        const candidates = [
+            path.join(root, "src", module),
+            path.join(root, "routes", module),
+            path.join(root, "modules", module),
+            path.join(root, module)
+        ];
+
+        const found = candidates.some(fs.existsSync);
+
+        log(
+            "BANKING",
+            `${module} module: ${found ? "FOUND" : "REQUIRES REVIEW"}`,
+            found ? "PASS" : "WARN"
+        );
+    }
+
+    log(
+        "BANKING",
+        "Ledger, authorization, webhook and reconciliation require functional testing."
+    );
+}
+
+// ==================================================
+// 11. ROBOT INTEGRATION AUDIT
+// ==================================================
+
+function auditRobots(root) {
+    log("ROBOT", "Checking GPB robot system");
+
+    for (const file of CONFIG.robotFiles) {
+        const full = path.join(root, file);
+
+        log(
+            "ROBOT",
+            `${file}: ${fs.existsSync(full) ? "FOUND" : "MISSING"}`,
+            fs.existsSync(full) ? "PASS" : "WARN"
+        );
+    }
+
+    const config = path.join(root, "robot_config.json");
+
+    if (fs.existsSync(config)) {
+        try {
+            const data = JSON.parse(
+                fs.readFileSync(config, "utf8")
+            );
+
+            log(
+                "ROBOT",
+                `Robot configuration loaded. Keys: ${Object.keys(data).length}`,
+                "PASS"
+            );
+
+            if (
+                data.live_mode === true ||
+                data.allow_order_execution === true
+            ) {
+                log(
+                    "ROBOT",
+                    "Live execution flags detected. Manager will not execute them.",
+                    "WARN"
+                );
+            }
+        } catch (error) {
+            log("ROBOT", `Configuration error: ${error.message}`, "ERROR");
+        }
+    }
+
+    log(
+        "ROBOT",
+        "Scanner scripts were not executed. Inspect before authorizing them."
+    );
+
+    log(
+        "ROBOT",
+        "Robot signal generation and hardware connection need separate tests."
+    );
+}
+
+// ==================================================
+// 12. TRADING SYSTEM AUDIT
+// ==================================================
+
+function auditTrading(root) {
+    log("TRADING", "Checking trading components");
+
+    for (const file of CONFIG.tradingFiles) {
+        const full = path.join(root, file);
+
+        log(
+            "TRADING",
+            `${file}: ${fs.existsSync(full) ? "FOUND" : "MISSING"}`,
+            fs.existsSync(full) ? "PASS" : "WARN"
+        );
+    }
+
+    const modules = [
+        "brokers",
+        "exchanges",
+        "market-data",
+        "risk",
+        "orders",
+        "positions",
+        "portfolio",
+        "history"
+    ];
+
+    for (const module of modules) {
+        const candidates = [
+            path.join(root, "src", "trading", module),
+            path.join(root, "trading", module),
+            path.join(root, "modules", module)
+        ];
+
+        const found = candidates.some(fs.existsSync);
+
+        log(
+            "TRADING",
+            `${module}: ${found ? "FOUND" : "REQUIRES REVIEW"}`,
+            found ? "PASS" : "WARN"
+        );
+    }
+
+    log("TRADING", "Order execution is DISABLED.", "PASS");
+}
+
+// ==================================================
+// 13. BROKER AND EXCHANGE CREDENTIAL AUDIT
+// ==================================================
+
+const CREDENTIAL_NAMES = [
+    "BINANCE_API_KEY",
+    "BINANCE_API_SECRET",
+    "GATEIO_API_KEY",
+    "GATEIO_API_SECRET",
+    "BROKER_API_KEY",
+    "BROKER_API_SECRET",
+    "HFM_API_KEY",
+    "PU_PRIME_API_KEY"
+];
+
+function auditCredentials() {
+    log("SECURITY", "Checking configured credential presence");
+
+    for (const name of CREDENTIAL_NAMES) {
+        const present = Boolean(process.env[name]);
+
+        log(
+            "SECURITY",
+            `${name}: ${present ? "PRESENT (value hidden)" : "NOT CONFIGURED"}`,
+            present ? "PASS" : "WARN"
+        );
+    }
+
+    log(
+        "SECURITY",
+        "Credential presence does not prove broker authorization."
+    );
+}
+
+// ==================================================
+// 14. EXCHANGE / BROKER CONNECTIVITY
+// ==================================================
+
+async function checkEndpoint(url) {
+    try {
+        const parsed = new URL(url);
+
+        if (!["https:", "http:"].includes(parsed.protocol)) {
+            throw new Error("Unsupported protocol");
+        }
+
+        if (
+            parsed.protocol !== "https:" &&
+            !["localhost", "127.0.0.1"].includes(parsed.hostname)
+        ) {
+            throw new Error("External endpoints must use HTTPS");
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+
+        try {
+            const response = await fetch(parsed, {
+                method: "GET",
+                signal: controller.signal,
+                redirect: "error"
+            });
+
+            log(
+                "CONNECTIVITY",
+                `${parsed.hostname}: HTTP ${response.status}`,
+                response.ok ? "PASS" : "WARN"
+            );
+        } finally {
+            clearTimeout(timeout);
+        }
+    } catch (error) {
+        log("CONNECTIVITY", `${url}: ${error.message}`, "WARN");
+    }
+}
+
+async function auditEndpoints() {
+    log("CONNECTIVITY", "Checking configured public API health URLs");
+
+    const urls = (process.env.GPB_BROKER_HEALTH_URLS || "")
+        .split(",")
+        .map(x => x.trim())
+        .filter(Boolean);
+
+    if (!urls.length) {
+        log(
+            "CONNECTIVITY",
+            "No GPB_BROKER_HEALTH_URLS configured. Connectivity not tested.",
+            "WARN"
+        );
+        return;
+    }
+
+    for (const url of urls) {
+        await checkEndpoint(url);
+    }
+}
+
+// ==================================================
+// 15. LOCAL SERVER PORT CHECKS
+// ==================================================
+
+function checkPort(port) {
+    return new Promise(resolve => {
+        const socket = new net.Socket();
+
+        socket.setTimeout(1200);
+
+        socket.once("connect", () => {
+            socket.destroy();
+            resolve(true);
+        });
+
+        socket.once("error", () => resolve(false));
+
+        socket.once("timeout", () => {
+            socket.destroy();
+            resolve(false);
+        });
+
+        socket.connect(port, "127.0.0.1");
+    });
+}
+
+async function auditPorts() {
+    log("NETWORK", "Checking local service ports");
+
+    for (const port of CONFIG.ports) {
+        const open = await checkPort(port);
+
+        log(
+            "NETWORK",
+            `Port ${port}: ${open ? "OPEN" : "NOT LISTENING"}`,
+            open ? "PASS" : "INFO"
+        );
+    }
+}
+
+// ==================================================
+// 16. LIVE TRADING READINESS
+// ==================================================
+
+function assessLiveReadiness() {
+    log("LIVE READINESS", "Assessing real trading requirements");
+
+    const requirements = [
+        "Verified broker/exchange account",
+        "Official API documentation",
+        "Read-only API connectivity test",
+        "Verified account permissions",
+        "Secure secret management",
+        "Market data validation",
+        "Risk limits and maximum exposure",
+        "Order size and price validation",
+        "Duplicate order prevention",
+        "Order reconciliation",
+        "Audit logs",
+        "Emergency stop mechanism",
+        "Human authorization for live orders"
+    ];
+
+    for (const item of requirements) {
+        log("LIVE READINESS", `REQUIRES VERIFICATION: ${item}`, "WARN");
+    }
+
+    log(
+        "LIVE READINESS",
+        "STATUS: NOT AUTHORIZED. Real-money execution remains disabled.",
+        "WARN"
+    );
+
+    log("LIVE READINESS", "No live order was submitted.", "PASS");
+}
+
+// ==================================================
+// 17. SECURITY CONFIGURATION
+// ==================================================
+
+function auditSafety() {
+    log("SECURITY", "Checking master execution restrictions");
+
+    log("SECURITY", "SAFE MODE: ENABLED", "PASS");
+    log("SECURITY", "Automatic overwrite: DISABLED", "PASS");
+    log("SECURITY", "Automatic file movement: DISABLED", "PASS");
+    log("SECURITY", "Real trading orders: DISABLED", "PASS");
+    log("SECURITY", "Withdrawals: DISABLED", "PASS");
+    log("SECURITY", "Deposits: DISABLED", "PASS");
+}
+
+// ==================================================
+// 18. GENERATE FINAL REPORT
+// ==================================================
+
+function saveReport(root) {
+    const report = {
+        project: CONFIG.name,
+        version: CONFIG.version,
+        mode: CONFIG.mode,
+        generatedAt: new Date().toISOString(),
+        roots: ROOTS,
+        execution: {
+            fileChanges: false,
+            tradesExecuted: false,
+            withdrawalsExecuted: false,
+            depositsExecuted: false
+        },
+        results
+    };
+
+    const reportPath = path.join(
+      </script>
+  <script>
+    <script> 
+const response = await fetch(
+  `${API_URL}/api/customer/deposit-intents`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${accessToken}`
+    },
+    body: JSON.stringify({
+      account_id: selectedAccountId,
+      amount_minor: 500000,
+      currency: "NGN",
+      provider: "opay"
+    })
+  }
+);
+
+const result = await response.json();
+
+if (!response.ok) {
+  throw new Error(result.message || "Deposit request failed");
+}
+
+console.log("GPB deposit reference:", result.deposit.reference);
+  </scrpit>
 <script src="data.js"></script>
 <script src="chart.js"></script>
 <script src="app.js"></script>
